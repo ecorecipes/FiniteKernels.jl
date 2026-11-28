@@ -57,7 +57,7 @@ export FiniteKernel, is_normalized, is_stochastic, normalize, assert_normalized,
        random_kernel
 # Composition and utilities (SPEC section 3.2 names)
 export compose_kernel, tensor_kernel, identity_kernel, copy_kernel, discard_kernel,
-       swap_kernel, marginal, apply
+       swap_kernel, marginal, apply, invert_kernel
 # Exceptions (ADR 0013): the root and the five concrete types under it
 export FiniteKernelsError, InvalidAxisError, KernelShapeError, KernelEntryError,
        KernelNormalizationError, SpaceMismatchError

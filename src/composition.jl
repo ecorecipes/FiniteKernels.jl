@@ -55,15 +55,16 @@ function tensor_kernel(k::FiniteKernel, l::FiniteKernel, m::FiniteKernel,
 end
 
 """
-    identity_kernel(X::FiniteSpace) -> FiniteKernel
+    identity_kernel([T=Float64], X::FiniteSpace) -> FiniteKernel
 
-The identity kernel `X → X`, the diagonal of ones; `id(X)` once
+The identity kernel `X → X`, the diagonal of ones of element type `T`; `id(X)` once
 `MarkovCategories.jl` is loaded.
 """
-function identity_kernel(X::FiniteSpace)
+function identity_kernel(::Type{T}, X::FiniteSpace) where {T<:Real}
     n = length(X)
-    return _kernel(X, X, reshape(Matrix{Float64}(I, n, n), (size(X)..., size(X)...)))
+    return _kernel(X, X, reshape(Matrix{T}(I, n, n), (size(X)..., size(X)...)))
 end
+identity_kernel(X::FiniteSpace) = identity_kernel(Float64, X)
 
 """
     marginal(k::FiniteKernel, keep) -> FiniteKernel
@@ -104,4 +105,97 @@ Throws [`SpaceMismatchError`](@ref) if `x` is not a state.
 function apply(k::FiniteKernel, x::FiniteKernel)
     isempty(x.dom) || throw(SpaceMismatchError(:apply, FiniteSpace(), x.dom))
     return compose_kernel(x, k)
+end
+
+function _inversion_eltype(::Type{S}) where {S<:Real}
+    S <: Rational && return S
+    S <: Bool && return Rational{Int}
+    S <: Integer && return Rational{promote_type(S, Int)}
+    return float(S)
+end
+
+"""
+    invert_kernel(prior::FiniteKernel, channel::FiniteKernel; atol=...) -> NamedTuple
+
+Exact-preserving Bayesian inversion (disintegration) of `channel : X → Y` against a state
+`prior : I → X`.
+
+Returns a named tuple `(; evidence, joint, posteriors, inverse)`:
+
+- `evidence::FiniteKernel`: the pushed-forward marginal `I → Y`, equal to
+  `compose_kernel(prior, channel)`.
+- `joint::FiniteKernel`: the joint state `I → X ⊗ Y` with entries `P(x, y) = P(y | x) P(x)`.
+- `posteriors::Vector{Union{Nothing,FiniteKernel}}`: one posterior state `I → X` per joint
+  state of `Y` (in `joint_states(Y)` order), or `nothing` for any signal of probability zero.
+- `inverse::FiniteKernel`: the sub-stochastic inverse kernel `Y → X` whose column for each
+  positive-probability signal `y` is `P(· | y)` and whose column for any zero-probability
+  signal is identically zero (never throwing and never inventing a distribution).
+
+When both inputs have integer or rational element types, all outputs preserve exact rational
+arithmetic. Throws [`SpaceMismatchError`](@ref) if `prior` is not a state or if
+`prior.codom != channel.dom`, and [`KernelEntryError`](@ref) if either table has a negative
+(beyond `-atol`) or non-finite entry.
+"""
+function invert_kernel(prior::FiniteKernel{S1}, channel::FiniteKernel{S2};
+                       atol::Real=promote_type(S1, S2) <: Union{Integer,Rational} ? 0 :
+                                  DEFAULT_ATOL) where {S1,S2}
+    isempty(prior.dom) ||
+        throw(SpaceMismatchError(:invert_kernel, FiniteSpace(), prior.dom))
+    prior.codom == channel.dom ||
+        throw(SpaceMismatchError(:invert_kernel, prior.codom, channel.dom))
+    bad_p = _bad_entry(prior, atol)
+    if bad_p !== nothing
+        i, v, reason = bad_p
+        throw(KernelEntryError("entry of prior $(prior.dom) → $(prior.codom) $(reason)",
+                               i, v))
+    end
+    bad_c = _bad_entry(channel, atol)
+    if bad_c !== nothing
+        i, v, reason = bad_c
+        throw(KernelEntryError("entry of channel $(channel.dom) → $(channel.codom) $(reason)",
+                               i, v))
+    end
+    X, Y = prior.codom, channel.codom
+    T = _inversion_eltype(promote_type(S1, S2))
+    nx, ny = length(X), length(Y)
+    p = T[T(x) for x in vec(kernel_matrix(prior))]
+    L = Matrix{T}(kernel_matrix(channel))
+    # Joint matrix in (Y, X) order: J_yx[y, x] = L[y, x] * p[x]
+    J_yx = Matrix{T}(undef, ny, nx)
+    for x in 1:nx, y in 1:ny
+        J_yx[y, x] = L[y, x] * p[x]
+    end
+    ev_vec = Vector{T}(undef, ny)
+    for y in 1:ny
+        s = zero(T)
+        for x in 1:nx
+            s += J_yx[y, x]
+        end
+        ev_vec[y] = s
+    end
+    # Joint state I → X ⊗ Y has shape (size(X)..., size(Y)...)
+    J_xy = permutedims(J_yx)
+    joint = _kernel(FiniteSpace(), tensor_space(X, Y),
+                    reshape(J_xy, (size(X)..., size(Y)...)))
+    evidence = _kernel(FiniteSpace(), Y, reshape(ev_vec, size(Y)))
+    # Sub-stochastic inverse Y → X: shape (size(X)..., size(Y)...)
+    inv_mat = zeros(T, nx, ny)
+    NX = ndims(X)
+    posteriors = Vector{Union{Nothing,FiniteKernel{T,NX}}}(undef, ny)
+    for y in 1:ny
+        m = ev_vec[y]
+        if m <= zero(T)
+            posteriors[y] = nothing
+        else
+            col = Vector{T}(undef, nx)
+            for x in 1:nx
+                v = J_yx[y, x] / m
+                col[x] = v
+                inv_mat[x, y] = v
+            end
+            posteriors[y] = _kernel(FiniteSpace(), X, reshape(col, size(X)))
+        end
+    end
+    inverse = _kernel(Y, X, reshape(inv_mat, (size(X)..., size(Y)...)))
+    return (; evidence, joint, posteriors, inverse)
 end

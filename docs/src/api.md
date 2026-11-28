@@ -59,6 +59,7 @@ discard_kernel
 swap_kernel
 marginal
 apply
+invert_kernel
 ```
 
 ## Markov chains and resilience
