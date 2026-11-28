@@ -166,7 +166,7 @@ end
         X = FiniteSpace(:State, [:low, :high])
         Y = FiniteSpace(:Signal, [:neg, :pos, :impossible])
         p = state(X, [3 // 5, 2 // 5])
-        ch = FiniteKernel(X, Y, [4 // 5 1 // 5; 1 // 5 4 // 5; 0 // 1 0 // 1])
+        ch = FiniteKernel(X, Y, [4//5 1//5; 1//5 4//5; 0//1 0//1])
         inv_res = invert_kernel(p, ch)
         @test eltype(inv_res.evidence) == Rational{Int}
         @test eltype(inv_res.joint) == Rational{Int}
@@ -176,8 +176,8 @@ end
         @test inv_res.posteriors[1].table == [6 // 7, 1 // 7]
         @test inv_res.posteriors[2].table == [3 // 11, 8 // 11]
         @test inv_res.posteriors[3] === nothing
-        @test kernel_matrix(inv_res.inverse) == [6 // 7 3 // 11 0 // 1;
-                                                 1 // 7 8 // 11 0 // 1]
+        @test kernel_matrix(inv_res.inverse) == [6//7 3//11 0//1;
+                                                 1//7 8//11 0//1]
         # Disintegration laws hold exactly, including with zero-probability signals
         @test marginal(inv_res.joint, 1) == p
         @test marginal(inv_res.joint, 2) == inv_res.evidence
@@ -195,7 +195,7 @@ end
         @test inv_res.joint == joint_via_copy
         # Composition of Bayesian inverses: inv(g ∘ f) == inv(f) ∘ inv(g)
         Z = FiniteSpace(:Report, [:alert, :clear])
-        g = FiniteKernel(Y, Z, [1 // 10 9 // 10 1 // 2; 9 // 10 1 // 10 1 // 2])
+        g = FiniteKernel(Y, Z, [1//10 9//10 1//2; 9//10 1//10 1//2])
         r2 = invert_kernel(inv_res.evidence, g)
         r12 = invert_kernel(p, compose_kernel(ch, g))
         @test compose_kernel(r2.inverse, inv_res.inverse) == r12.inverse
