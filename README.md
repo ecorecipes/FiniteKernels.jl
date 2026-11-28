@@ -61,7 +61,7 @@ using Pkg
 Pkg.add(url="https://github.com/ecorecipes/FiniteKernels.jl")
 ```
 
-Requires Julia ≥ 1.12.
+Requires Julia ≥ 1.13.
 
 ## Quick Start
 

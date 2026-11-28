@@ -14,8 +14,7 @@ CategoricalBayesianNetworks → BayesianNetworks. Per ADR 0009 the model layer i
 Catlab, which is a dependency of exactly those two packages; in particular
 BayesianNetworks does **not** depend on MarkovCategories.
 This package depends on one ecosystem package, ResilienceCore.jl (ADR 0029), fetched by URL through
-`[sources]` together with its own dependency StructuredPopulationCore (Pkg does not follow a URL
-dependency's sources). It has no ecosystem siblings on its path.
+`[sources]` together with StructuredPopulationCore. It has no ecosystem siblings on its path.
 
 ## Invariants that must not be broken
 
