@@ -23,6 +23,8 @@ The exact kernel equations are proved pointwise and are now bundled into a Mathl
   commutative-comonoid laws.
 * `Finite/Laws.lean`: discard naturality iff normalised; copy naturality iff deterministic;
   "copy once is not two samples" for states.
+* `Finite/Inversion.lean`: Bayesian inversion (`invert_kernel`), joint-state marginals,
+  disintegration, and contravariant composition of inverses.
 * `Theory/Correspondence.lean`: the GATlab/Mathlib/finite-kernel dictionary, with examples
   checking the type of each Mathlib field.
 * `Theory/FinStoch.lean`: concrete Mathlib category, monoidal, symmetric, comonoid and Markov
@@ -47,6 +49,7 @@ The exact kernel equations are proved pointwise and are now bundled into a Mathl
 | "discard naturality iff normalised" | `comp_discard_eq_discard_iff` |
 | "copy is natural for deterministic kernels only" | `comp_copy_eq_iff_isDeterministic` |
 | "copy once is not two samples" (SPEC §6) | `comp_copy_eq_tensor_iff_isPointMass` |
+| `invert_kernel` (`test/test_laws.jl`) | `jointState_apply`, `evidence_comp_invertKernel`, `disintegration_jointState`, `invertKernel_comp`, `invertKernel_idK` |
 
 SPEC §61's Propositions 1–7 concern Bayesian networks and influence diagrams and are
 formalised in `BayesianNetworks.jl/proofs` and `InfluenceDiagrams.jl/proofs`; this project

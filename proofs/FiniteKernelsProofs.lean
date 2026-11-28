@@ -1,6 +1,7 @@
 import FiniteKernelsProofs.Basic
 import FiniteKernelsProofs.Finite.Kernel
 import FiniteKernelsProofs.Finite.Laws
+import FiniteKernelsProofs.Finite.Inversion
 import FiniteKernelsProofs.Theory.Correspondence
 import FiniteKernelsProofs.Theory.FinStoch
 import FiniteKernelsProofs.Layout.ColumnMajor

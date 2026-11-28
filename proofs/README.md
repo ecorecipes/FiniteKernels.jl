@@ -41,12 +41,13 @@ Module order (`MD_FILES` in the `Makefile`, the import order of `FiniteKernelsPr
 1. `Basic.lean` — introduction, structure and Julia-API correspondence tables
 2. `Finite/Kernel.lean`
 3. `Finite/Laws.lean`
-4. `Theory/Correspondence.lean`
-5. `Theory/FinStoch.lean`
-6. `Layout/ColumnMajor.lean` — column-major flat storage, the linear index and its bijection
-7. `Layout/KernelLayout.lean` — outputs-first kernel tables, `kernel_matrix`, `probability`, the CPT layout and `cpt`
-8. `Layout/Product.lean` — the stride-based factor product of `BayesianNetworkInference.multiply`
-9. `Roadmap.lean` — compatibility import and remaining questions; no unproved declarations
+4. `Finite/Inversion.lean` — exact Bayesian inversion (`invert_kernel`), disintegration and composition
+5. `Theory/Correspondence.lean`
+6. `Theory/FinStoch.lean`
+7. `Layout/ColumnMajor.lean` — column-major flat storage, the linear index and its bijection
+8. `Layout/KernelLayout.lean` — outputs-first kernel tables, `kernel_matrix`, `probability`, the CPT layout and `cpt`
+9. `Layout/Product.lean` — the stride-based factor product of `BayesianNetworkInference.multiply`
+10. `Roadmap.lean` — compatibility import and remaining questions; no unproved declarations
 
 ## What is formalised
 
@@ -81,6 +82,7 @@ Both directions of each `iff` are proved. The other Julia testsets map to `Kerne
 | "comonoid laws" | `copy_assoc`, `copy_discard_left/right` (and `_strict`), `copy_swap` |
 | "coherence of copy and discard with the tensor" | `copy_prod`, `discard_prod`, `copy_unit`, `discard_unit` |
 | normalisation is preserved by the constructor checks | `Normalised.comp`, `Normalised.tensor`, `Normalised.ofFun/idK/copy/discard/swap/pointMass`, `Stochastic.comp/tensor` |
+| "invert_kernel (Bayesian inversion)" | `jointState_apply`, `marginal_jointState_fst/snd`, `invertKernel_nonneg`, `invertKernel_normalised_of_pos`, `invertKernel_eq_zero`, `evidence_comp_invertKernel`, `disintegration_jointState`, `invertKernel_comp`, `invertKernel_idK` |
 
 `FiniteKernelsProofs/Theory/Correspondence.lean` is a dictionary from the GATlab theory
 (`ThCopyDiscardCategory = ThMonoidalCategoryWithDiagonals`, `ThMarkovCategory`;

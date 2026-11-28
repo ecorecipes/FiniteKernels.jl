@@ -52,6 +52,22 @@ open FiniteKernelsProofs.Finite.Kernel
 #print axioms comp_copy_eq_tensor_iff_isPointMass'
 #print axioms pointMass_comp_copy
 
+-- Finite/Inversion.lean: exact Bayesian inversion (`invert_kernel`)
+#print axioms jointState_apply
+#print axioms marginal_jointState_fst
+#print axioms marginal_jointState_snd
+#print axioms evidence_nonneg
+#print axioms evidence_normalised
+#print axioms jointState_stochastic
+#print axioms invertKernel_nonneg
+#print axioms invertKernel_eq_zero
+#print axioms invertKernel_normalised_of_pos
+#print axioms evidence_mul_invertKernel
+#print axioms evidence_comp_invertKernel
+#print axioms disintegration_jointState
+#print axioms invertKernel_comp
+#print axioms invertKernel_idK
+
 -- Theory/FinStoch.lean: concrete Mathlib structures and their semantic characterisations
 #print axioms FiniteKernelsProofs.FinStoch.instCategory
 #print axioms FiniteKernelsProofs.FinStoch.isoOfEquiv
