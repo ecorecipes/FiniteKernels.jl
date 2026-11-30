@@ -16,10 +16,8 @@
 Abstract supertype of every exception that FiniteKernels defines:
 [`InvalidAxisError`](@ref), [`KernelShapeError`](@ref), [`KernelEntryError`](@ref),
 [`KernelNormalizationError`](@ref) and [`SpaceMismatchError`](@ref). It marks the
-package that introduced an error, not a kind of failure; ADR 0013 also places
-`MarkovCategories`' `UnboundGeneratorError` under it, since that package builds on
-this one and has no root of its own. Invalid arguments and keywords raise Base's
-`ArgumentError` instead, which is outside this root.
+package that introduced an error, not a kind of failure. Invalid arguments and
+keywords raise Base's `ArgumentError` instead, which is outside this root.
 
 ```jldoctest
 julia> try
@@ -78,10 +76,10 @@ end
 
 Thrown when a kernel table is required to be normalised but some column does not
 sum to one within `atol`. `max_deviation` is the largest `|sum - 1|` over the
-columns; `name` optionally names the variable whose table was rejected. Named as
-in SPEC section 54; the name also keeps this exception distinct from
+columns; `name` optionally names the variable whose table was rejected. The name
+also keeps this exception distinct from
 `BayesianNetworkFormats.NotNormalizedError`, so that both packages can be used
-together (ADR 0007).
+together.
 """
 struct KernelNormalizationError <: FiniteKernelsError
     msg::String
@@ -109,9 +107,9 @@ Thrown when an entry of a kernel table is not a probability: negative (by more
 than the tolerance `atol`), `NaN`, or infinite. `index` is the `CartesianIndex`
 of the first offending entry in the internal `(codom axes..., dom axes...)`
 layout and `value` is its value; `name` optionally names the variable whose
-table was rejected. Nonnegativity is half of the definition of a morphism of
-**FinStoch** (the other half is normalisation), so the constructor of
-[`FiniteKernel`](@ref) and [`assert_normalized`](@ref) both check it (ADR 0007).
+table was rejected. Nonnegativity is half of the definition of a stochastic
+kernel (the other half is normalisation), so the constructor of
+[`FiniteKernel`](@ref) and [`assert_normalized`](@ref) both check it.
 """
 struct KernelEntryError <: FiniteKernelsError
     msg::String

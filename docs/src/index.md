@@ -1,15 +1,13 @@
 # FiniteKernels.jl
 
 Finite state spaces and stochastic kernels (conditional probability tables): the
-Catlab-free numerical base of the ecorecipes Bayesian-network ecosystem
-(`FiniteKernels` → `MarkovCategories` → `BayesianNetworks` →
-`BayesianNetworkInference` → `InfluenceDiagrams`).
+numerical base of the ecorecipes Bayesian-network ecosystem
+(`FiniteKernels` → `BayesianNetworks` → `BayesianNetworkInference` →
+`InfluenceDiagrams`).
 
-The package provides the objects and morphisms of the category **FinStoch**
-without naming the category. [`FiniteAxis`](@ref) is one finite-valued variable,
-[`FiniteSpace`](@ref) a labelled product of axes, and [`FiniteKernel`](@ref) a
-normalised conditional probability table. The operations that wire kernels
-together carry the SPEC section 3.2 names:
+[`FiniteAxis`](@ref) is one finite-valued variable, [`FiniteSpace`](@ref) a
+labelled product of axes, and [`FiniteKernel`](@ref) a normalised conditional
+probability table. The operations that wire kernels together are:
 
 | operation | meaning |
 |---|---|
@@ -20,18 +18,12 @@ together carry the SPEC section 3.2 names:
 | [`discard_kernel`](@ref) | discard (marginalise out) a value |
 | [`swap_kernel`](@ref) | swap the order of two wires |
 
-They satisfy the laws of a Markov category [Fritz2020](@cite), whose
-copy-discard fragment is the CD category of [ChoJacobs2019](@cite);
-`test/test_laws.jl` checks them numerically on random kernels and `proofs/`
-proves them in Lean for the finite model, including concrete Mathlib monoidal,
-symmetric and Markov category instances. The former Roadmap holes are discharged;
-the development remains an exact finite model, not a verification of the
-floating-point array implementation. `MarkovCategories.jl` states those
-laws as a GATlab theory and registers exactly these functions as a Catlab
-`@instance`, so that they also answer to `compose`, `otimes`, `id`, `mcopy`,
-`delete` and `braid`. This package depends on nothing but `LinearAlgebra` and
-`Random`, so a package that only needs the numbers does not pay for the
-category-theory layer.
+They satisfy the standard algebraic laws for finite stochastic kernels
+(identity, associativity, interchange, copy/discard coherence, and preservation
+of normalisation); `test/test_laws.jl` checks them numerically on random
+kernels and `proofs/` verifies them in Lean for an exact finite model (not a
+verification of the floating-point array implementation). This package depends
+only on `LinearAlgebra`, `Random`, and `ResilienceCore`.
 
 ## Quick start
 
@@ -54,7 +46,7 @@ compose_kernel(p, copy_kernel(R)) ≈ tensor_kernel(p, p)   # false: copy once i
 ## Axis conventions
 
 Two layouts are used deliberately, with exactly one documented conversion
-between them (ADR 0002):
+between them:
 
 | layout | who uses it | shape | normalised over |
 |---|---|---|---|
@@ -80,27 +72,12 @@ entries: [`InvalidAxisError`](@ref), [`KernelShapeError`](@ref),
 [`SpaceMismatchError`](@ref). All five subtype the abstract root
 [`FiniteKernelsError`](@ref), so `e isa FiniteKernelsError` catches any of
 them; invalid arguments, such as a zero column passed to [`normalize`](@ref),
-raise Base's `ArgumentError` instead (ADR 0013).
+raise Base's `ArgumentError` instead.
 
-A `FiniteKernel` built with the default `check=true` is a morphism of FinStoch:
+A `FiniteKernel` built with the default `check=true` is a valid stochastic kernel:
 its entries are finite and nonnegative (up to `-atol`) and each column sums to
 one within `atol`. [`is_stochastic`](@ref) tests both halves; `check=false`
 skips both (the shape is always checked).
 
 See the Tutorials section for rendered vignettes and the API Reference for
 docstrings.
-
-## References
-
-The package implements, in Julia, constructions from:
-
-- [Fritz2020](@citet), which defines Markov categories and the naturality of
-  discard that is exactly the normalisation condition on a kernel.
-- [ChoJacobs2019](@citet), which defines the underlying copy-discard (CD)
-  categories and the string-diagram calculus.
-- [Fox1976](@citet), whose theorem identifies the categories in which copying is
-  also natural as exactly the cartesian ones.
-- [Mathlib2020](@citet), whose `CopyDiscardCategory`/`MarkovCategory` classes the
-  Lean development in `proofs/` mirrors.
-
-Full entries are on the [References](references.md) page.

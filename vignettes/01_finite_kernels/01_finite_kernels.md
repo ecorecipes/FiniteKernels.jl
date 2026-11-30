@@ -10,17 +10,13 @@ Simon Frost
 - [Copy and discard](#copy-and-discard)
 - [Copy once is not two samples](#copy-once-is-not-two-samples)
 - [Summary](#summary)
-- [References](#references)
 
 ## Overview
 
-`FiniteKernels.jl` provides the executable semantics behind the
-ecorecipes compositional Bayesian-network packages: the category
-**FinStoch** of finite state spaces and stochastic kernels (conditional
-probability tables). A Bayesian network is a wiring of such kernels, and
-the operations that wire them together are exactly the operations of a
-*Markov category* ([Fritz 2020](#ref-Fritz2020); [Cho and Jacobs
-2019](#ref-ChoJacobs2019)):
+`FiniteKernels.jl` provides the numerical base of the ecorecipes
+Bayesian-network packages: finite state spaces and stochastic kernels
+(conditional probability tables). A Bayesian network is built by wiring
+such kernels together using six core operations:
 
 | operation              | meaning                                     |
 |------------------------|---------------------------------------------|
@@ -30,13 +26,6 @@ the operations that wire them together are exactly the operations of a
 | `discard_kernel(X)`    | discard (marginalise out) a value           |
 | `swap_kernel(X, Y)`    | swap the order of two wires                 |
 | `identity_kernel(X)`   | do nothing                                  |
-
-This package names them without naming the category, and depends on
-neither Catlab nor GATlab. `MarkovCategories.jl` states the same
-operations as a GATlab theory and registers them as a Catlab
-`@instance`, which is where they acquire the categorical names `compose`
-(`⋅`), `otimes` (`⊗`), `mcopy` (`Δ`), `delete` (`◊`), `braid` (`σ`) and
-`id`; its vignette covers that layer.
 
 This vignette introduces spaces and kernels, the axis convention, and
 the operations.
@@ -86,7 +75,7 @@ joint_states(RS)
      (:yes, :off)
      (:no, :off)
 
-The empty product is the monoidal unit `I`, a space with exactly one
+The empty product is the unit space `I`, a space with exactly one
 state. States (unconditional distributions) are kernels out of `I`.
 
 ``` julia
@@ -99,7 +88,7 @@ FiniteSpace()
 
 A `FiniteKernel` `X → Y` stores a table with the **output axes first,
 then the input axes**: `size(table) == (size(Y)..., size(X)...)`,
-normalised over the output axes for every input index (ADR 0002).
+normalised over the output axes for every input index.
 Interchange formats and the ecosystem’s IR use the opposite,
 parents-first / child-last layout, so the user-facing constructor `cpt`
 takes that layout and performs the single documented `permutedims`.
@@ -281,9 +270,9 @@ marginal(joint, :Grass) ≈ p_grass
 
     true
 
-Discarding is *natural*: every normalised kernel followed by discard
-equals discard. This is precisely the normalisation condition, and it
-fails for an unnormalised table:
+Every normalised kernel followed by discard equals discard. This is
+precisely the normalisation condition, and it fails for an unnormalised
+table:
 
 ``` julia
 compose_kernel(k_grass, discard_kernel(G)) ≈ discard_kernel(RS)
@@ -300,11 +289,11 @@ compose_kernel(u, discard_kernel(G)).table, discard_kernel(R).table
 
 ## Copy once is not two samples
 
-The defining feature of a Markov category, as opposed to a cartesian
-one, is that copying is **not** natural. For a state `p`,
-`compose_kernel(p, copy_kernel(X))` draws *once* and copies the outcome,
-whereas `tensor_kernel(p, p)` draws *twice* independently. Both have the
-same marginals but different correlation:
+Unlike deterministic maps, stochastic kernels do **not** commute with
+copying. For a state `p`, `compose_kernel(p, copy_kernel(X))` draws
+*once* and copies the outcome, whereas `tensor_kernel(p, p)` draws
+*twice* independently. Both have the same marginals but different
+correlation:
 
 ``` julia
 copied = compose_kernel(p_rain, copy_kernel(R))
@@ -363,9 +352,9 @@ compose_kernel(k, copy_kernel(G)) ≈
 
     false
 
-The tests in `test/test_laws.jl` check the full set of Markov-category
-laws (identity, associativity, interchange, comonoid and coherence laws,
-naturality of discard) numerically on random kernels.
+The tests in `test/test_laws.jl` check the full set of algebraic laws
+(identity, associativity, interchange, copy/discard coherence, and
+preservation of normalisation) numerically on random kernels.
 
 ## Summary
 
@@ -375,33 +364,7 @@ with `cpt` as the single conversion to and from the parents-first layout
 that file formats use. Wiring kernels together needs only
 `compose_kernel`, `tensor_kernel`, `copy_kernel`, `discard_kernel`,
 `swap_kernel` and `identity_kernel`, and two of their properties already
-separate stochastic from deterministic maps: discarding is natural
-exactly when a kernel is normalised, and copying a single draw differs
-from taking two independent draws unless the state is a point mass. The
-companion package `MarkovCategories.jl` states these operations as a
-GATlab theory and evaluates symbolic string-diagram expressions in
-FinStoch; its “Markov categories as a GATlab theory” vignette continues
-from here.
-
-## References
-
-<div id="refs" class="references csl-bib-body hanging-indent">
-
-<div id="ref-ChoJacobs2019" class="csl-entry">
-
-Cho, Kenta, and Bart Jacobs. 2019. “Disintegration and Bayesian
-Inversion via String Diagrams.” *Mathematical Structures in Computer
-Science* 29 (7): 938–71. <https://doi.org/10.1017/S0960129518000488>.
-
-</div>
-
-<div id="ref-Fritz2020" class="csl-entry">
-
-Fritz, Tobias. 2020. “A Synthetic Approach to Markov Kernels,
-Conditional Independence and Theorems on Sufficient Statistics.”
-*Advances in Mathematics* 370: 107239.
-<https://doi.org/10.1016/j.aim.2020.107239>.
-
-</div>
-
-</div>
+separate stochastic from deterministic maps: discarding collapses a
+kernel to the discard map exactly when it is normalised, and copying a
+single draw differs from taking two independent draws unless the state
+is a point mass.

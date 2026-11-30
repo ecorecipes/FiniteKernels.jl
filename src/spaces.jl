@@ -53,8 +53,8 @@ end
     FiniteSpace(name::Symbol, labels::Vector{Symbol})
     FiniteSpace()
 
-An object of **FinStoch**: a finite product of labelled axes. The empty space
-`FiniteSpace()` is the monoidal unit, and [`tensor_space`](@ref) concatenates
+A finite product of labelled axes. The empty space
+`FiniteSpace()` is the unit space (a single state `()`), and [`tensor_space`](@ref) concatenates
 axes. Axis names may repeat (as in `tensor_space(X, X)`). Equality and hashing
 are structural.
 
@@ -139,9 +139,8 @@ Base.hash(X::FiniteSpace, h::UInt) = hash(X.axes, hash(:FiniteSpace, h))
 """
     tensor_space(X::FiniteSpace, Y::FiniteSpace, Zs::FiniteSpace...) -> FiniteSpace
 
-Concatenate the axes of the given spaces. This is the tensor product of objects
-of **FinStoch** (`otimes(X, Y)` once `MarkovCategories.jl` is loaded); it is
-strictly associative and strictly unital, with `FiniteSpace()` as the unit.
+Concatenate the axes of the given spaces. This product is strictly associative
+and strictly unital, with `FiniteSpace()` as the unit space.
 """
 tensor_space(X::FiniteSpace, Y::FiniteSpace) = FiniteSpace(vcat(X.axes, Y.axes))
 function tensor_space(X::FiniteSpace, Y::FiniteSpace, Z::FiniteSpace,

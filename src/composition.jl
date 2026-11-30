@@ -10,8 +10,7 @@ Sequential composition `X → Z` of `k : X → Y` and `l : Y → Z`, in diagramm
 order (first `k`, then `l`): `(l ∘ k)(z | x) = Σ_y l(z | y) k(y | x)`.
 Computed as the matrix product `kernel_matrix(l) * kernel_matrix(k)` and
 reshaped back to the internal layout. Further kernels are folded on from the
-left. Throws [`SpaceMismatchError`](@ref) unless `k.codom == l.dom`. Available
-as `compose(k, l)` and `k ⋅ l` once `MarkovCategories.jl` is loaded.
+left. Throws [`SpaceMismatchError`](@ref) unless `k.codom == l.dom`.
 """
 function compose_kernel(k::FiniteKernel, l::FiniteKernel)
     k.codom == l.dom || throw(SpaceMismatchError(:compose, k.codom, l.dom))
@@ -31,8 +30,7 @@ Parallel composition
 `(k ⊗ l)(y1, y2 | x1, x2) = k(y1 | x1) l(y2 | x2)`. The outer product of the two
 tables is formed by broadcasting them against each other after reshaping, which
 gives the axis order `(codom(k)..., codom(l)..., dom(k)..., dom(l)...)` directly,
-with no `permutedims`. Further kernels are folded on from the left. Available as
-`otimes(k, l)` and `k ⊗ l` once `MarkovCategories.jl` is loaded.
+with no `permutedims`. Further kernels are folded on from the left.
 """
 function tensor_kernel(k::FiniteKernel{T}, l::FiniteKernel{S}) where {T,S}
     ck, dk = size(k.codom), size(k.dom)
@@ -57,8 +55,7 @@ end
 """
     identity_kernel([T=Float64], X::FiniteSpace) -> FiniteKernel
 
-The identity kernel `X → X`, the diagonal of ones of element type `T`; `id(X)` once
-`MarkovCategories.jl` is loaded.
+The identity kernel `X → X`, the diagonal of ones of element type `T`.
 """
 function identity_kernel(::Type{T}, X::FiniteSpace) where {T<:Real}
     n = length(X)

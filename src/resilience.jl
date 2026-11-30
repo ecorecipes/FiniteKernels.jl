@@ -13,11 +13,11 @@ end
 
 The Markov chain of an endokernel `k : X → X` as a `ResilienceCore.MarkovKernel`, whose
 row-stochastic matrix `P` has `P[x, y] = P(y | x)`: the transpose of
-[`kernel_matrix`](@ref)`(k)`, because this package stores kernels outputs first (ADR 0002)
+[`kernel_matrix`](@ref)`(k)`, because this package stores kernels outputs first
 and ResilienceCore stores Markov kernels row by row. States are numbered in
 [`joint_states`](@ref) order of `X`, so on a product space the first axis varies fastest.
 
-`k` must be a morphism of **FinStoch** within `atol` ([`assert_normalized`](@ref)); entries
+`k` must be a valid stochastic kernel within `atol` ([`assert_normalized`](@ref)); entries
 that are negative by less than `atol` are set to zero and every row is then rescaled to sum
 to exactly one, as ResilienceCore checks rows to a tolerance of `1e-10`. A kernel whose
 domain and codomain differ has no dynamics and raises [`SpaceMismatchError`](@ref) (the

@@ -16,28 +16,27 @@ const DEFAULT_ATOL = 1e-8
                             check=true, atol=DEFAULT_ATOL, name=nothing)
     FiniteKernel(dom, codom, table; check=true, atol=DEFAULT_ATOL, name=nothing)
 
-A stochastic kernel (morphism of **FinStoch**) `dom → codom`.
+A stochastic kernel (conditional probability table) `dom → codom`.
 
-The two type parameters are those of SPEC section 10.2: `T` is the element type
-of the table and `N == ndims(codom) + ndims(dom)` its rank, so that the field
+The two type parameters are `T` (the element type of the table) and
+`N == ndims(codom) + ndims(dom)` (its rank), so that the field
 `table::Array{T,N}` is concretely typed. `N` is deduced from the table passed to
 the constructor and rarely written by hand; the bare name `FiniteKernel` remains
 usable in type annotations (it is the `UnionAll` over both parameters).
 
-Internal axis convention (ADR 0002): `size(table) == (size(codom)..., size(dom)...)`,
+Internal axis convention: `size(table) == (size(codom)..., size(dom)...)`,
 that is, **output axes first, then input axes**. The entry
 `table[y..., x...]` is `P(y | x)`. A kernel is normalised when the sum over the
 output axes is one for every input index; a state `I → X` has an empty domain
 and its table is just the distribution over `X`.
 
 The constructor always checks the shape (throwing [`KernelShapeError`](@ref))
-and, when `check=true`, the two halves of the **FinStoch** contract: every entry
+and, when `check=true`, the two conditions of a valid stochastic kernel: every entry
 is finite and nonnegative up to `-atol` (throwing [`KernelEntryError`](@ref)) and
 every column sums to one within `atol` (throwing
 [`KernelNormalizationError`](@ref)); `name` labels the variable in either error.
 Pass `check=false` to skip *both* of those checks — the shape is still checked —
-for example to build an unnormalised table deliberately and demonstrate that
-discard is natural only for normalised kernels. The table is copied.
+for example to build an unnormalised table deliberately. The table is copied.
 
 Prefer the user-facing constructors [`cpt`](@ref), [`state`](@ref),
 [`point_mass`](@ref), [`uniform`](@ref) and [`deterministic`](@ref).
@@ -141,7 +140,7 @@ end
 """
     is_stochastic(k::FiniteKernel; atol=DEFAULT_ATOL) -> Bool
 
-Whether `k` is a morphism of **FinStoch**: every entry is finite and nonnegative
+Whether `k` is a valid stochastic kernel: every entry is finite and nonnegative
 (up to `-atol`) *and* [`is_normalized`](@ref)`(k; atol)`. This is the predicate
 `Stochastic := Nonneg ∧ Normalised` of the Lean model in `proofs/`.
 """
@@ -152,7 +151,7 @@ end
 """
     assert_normalized(k::FiniteKernel; atol=DEFAULT_ATOL, name=nothing)
 
-Check that `k` is a morphism of **FinStoch**, that is [`is_stochastic`](@ref)`(k; atol)`:
+Check that `k` is a valid stochastic kernel, that is [`is_stochastic`](@ref)`(k; atol)`:
 throw [`KernelEntryError`](@ref) at the first entry that is negative (by more
 than `atol`), `NaN` or infinite, and [`KernelNormalizationError`](@ref) unless
 [`is_normalized`](@ref)`(k; atol)`. `name` labels the variable in either error.

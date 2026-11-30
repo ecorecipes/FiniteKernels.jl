@@ -43,12 +43,8 @@ Base.isapprox(::FiniteKernel, ::FiniteKernel)
 
 ## Operations on kernels
 
-The SPEC section 3.2 names of the wiring operations. `MarkovCategories.jl`
-registers exactly these functions as a Catlab `@instance` of
-`ThMarkovCategory`, which makes them available under the categorical names
-`compose`, `otimes`, `id`, `braid`, `mcopy` and `delete` (with the operators
-`⋅`, `⊗`, `σ`, `Δ`, `◊`); this package uses only the names below, so that it
-depends on neither Catlab nor GATlab.
+Operations for composing, tensoring, copying, discarding, swapping,
+marginalising, applying, and inverting finite stochastic kernels.
 
 ```@docs
 compose_kernel
@@ -65,7 +61,7 @@ invert_kernel
 ## Markov chains and resilience
 
 An endokernel `X → X` is a Markov chain. The functions below are ResilienceCore.jl's
-(`using ResilienceCore`), with methods for a `FiniteKernel` (ADR 0029). This package
+(`using ResilienceCore`), with methods for a `FiniteKernel`. This package
 exports no new names for them, and its [`state`](@ref) extends ResilienceCore's `state`,
 so loading both packages leaves no ambiguous name.
 
@@ -79,7 +75,7 @@ ResilienceCore.mixing_time(::FiniteKernel)
 ## Exceptions
 
 Every exception the package defines subtypes the abstract root
-[`FiniteKernelsError`](@ref) (ADR 0013). Invalid arguments and keywords raise
+[`FiniteKernelsError`](@ref). Invalid arguments and keywords raise
 Base's `ArgumentError`, which is outside it.
 
 ```@docs

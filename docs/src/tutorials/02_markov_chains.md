@@ -19,7 +19,7 @@ is resilient; one that lingers is not.
 
 [ResilienceCore.jl](https://github.com/ecorecipes/ResilienceCore.jl)
 holds the resilience metrics of the ecorecipes packages, and its methods
-accept such a kernel directly (ADR 0029):
+accept such a kernel directly:
 
 | function | meaning |
 |----|----|
@@ -71,7 +71,7 @@ succession = cpt([tree], tree, P)
 
 `cpt` takes the table in the user-facing layout, parent (the current
 tree) first and child (its replacement) last. The kernel stores it
-outputs first (ADR 0002), and `linearise` transposes it back to the
+outputs first, and `linearise` transposes it back to the
 row-stochastic matrix ResilienceCore expects:
 
 ``` julia

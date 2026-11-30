@@ -28,8 +28,7 @@ function tutorial_pages()
     end
 end
 
-pages = Any["Home" => "index.md", "API Reference" => "api.md",
-            "References" => "references.md"]
+pages = Any["Home" => "index.md", "API Reference" => "api.md"]
 tutorials = tutorial_pages()
 isempty(tutorials) || push!(pages, "Tutorials" => tutorials)
 

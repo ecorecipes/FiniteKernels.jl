@@ -5,8 +5,7 @@
 
 The copy map `Δ_X : X → X ⊗ X`, `Δ(x1, x2 | x) = [x1 = x][x2 = x]`, with element type `T`.
 Copying a state draws **once** and duplicates the outcome; see
-[`tensor_kernel`](@ref) for two independent draws. Available as `mcopy(X)` and
-`Δ(X)` once `MarkovCategories.jl` is loaded.
+[`tensor_kernel`](@ref) for two independent draws.
 """
 function copy_kernel(::Type{T}, X::FiniteSpace) where {T<:Real}
     n = length(X)
@@ -21,8 +20,7 @@ copy_kernel(X::FiniteSpace) = copy_kernel(Float64, X)
 """
     discard_kernel([T=Float64], X::FiniteSpace) -> FiniteKernel
 
-The discard map `!_X : X → I`, the table of ones of element type `T`. Available as
-`delete(X)` and `◊(X)` once `MarkovCategories.jl` is loaded.
+The discard map `!_X : X → I`, the table of ones of element type `T`.
 """
 function discard_kernel(::Type{T}, X::FiniteSpace) where {T<:Real}
     return _kernel(X, FiniteSpace(),
@@ -33,8 +31,7 @@ discard_kernel(X::FiniteSpace) = discard_kernel(Float64, X)
 """
     swap_kernel([T=Float64], X::FiniteSpace, Y::FiniteSpace) -> FiniteKernel
 
-The symmetry `σ_{X,Y} : X ⊗ Y → Y ⊗ X`, with element type `T`. Available as `braid(X, Y)`
-and `σ(X, Y)` once `MarkovCategories.jl` is loaded.
+The swap kernel `σ_{X,Y} : X ⊗ Y → Y ⊗ X`, with element type `T`.
 """
 function swap_kernel(::Type{T}, X::FiniteSpace, Y::FiniteSpace) where {T<:Real}
     nx, ny = length(X), length(Y)

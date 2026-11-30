@@ -2,39 +2,31 @@
     FiniteKernels
 
 Finite state spaces and stochastic kernels (conditional probability tables): the
-Catlab-free numerical base of the ecorecipes compositional Bayesian-network
-ecosystem.
+numerical base of the ecorecipes Bayesian-network ecosystem.
 
-The package provides the objects and morphisms of the category **FinStoch**
-without naming the category: [`FiniteAxis`](@ref) and [`FiniteSpace`](@ref) are
-labelled finite products, [`FiniteKernel`](@ref) is a normalised conditional
-probability table, and the wiring operations are
-[`compose_kernel`](@ref), [`tensor_kernel`](@ref), [`identity_kernel`](@ref),
-[`copy_kernel`](@ref), [`discard_kernel`](@ref) and [`swap_kernel`](@ref)
-(SPEC section 3.2). `MarkovCategories.jl` sits on top and registers exactly these
-functions as a Catlab `@instance` of its GATlab theory `ThMarkovCategory`, so
-that they become `compose`, `otimes`, `id`, `mcopy`, `delete` and `braid`; this
-package deliberately does not depend on Catlab or GATlab, so that downstream
-packages that only need numbers do not pay for the category-theory layer.
+[`FiniteAxis`](@ref) and [`FiniteSpace`](@ref) represent labelled finite product
+spaces, [`FiniteKernel`](@ref) is a normalised conditional probability table, and
+the wiring operations are [`compose_kernel`](@ref), [`tensor_kernel`](@ref),
+[`identity_kernel`](@ref), [`copy_kernel`](@ref), [`discard_kernel`](@ref) and
+[`swap_kernel`](@ref).
 
 An endokernel `X → X` is a Markov chain, and ResilienceCore.jl's metrics for Markov
 chains (`resilience`, `stationary_distribution`, `mixing_time`, and
-`linearise` to its `MarkovKernel`) accept one directly (ADR 0029). ResilienceCore is
+`linearise` to its `MarkovKernel`) accept one directly. ResilienceCore is
 the one ecosystem dependency; it is light (`LinearAlgebra`, `Random` and
 StructuredPopulationCore).
 
-Axis convention (ADR 0002): a kernel `X → Y` stores its table with the **output
+Axis convention: a kernel `X → Y` stores its table with the **output
 axes first, then the input axes**, `size(table) == (size(Y)..., size(X)...)`, and
 is normalised over the output axes for every input index. User-facing conditional
 probability tables use the parents-first / child-last layout; [`cpt`](@ref) is
 the single documented conversion between the two.
 
-The laws these operations satisfy are those of a Markov category in the sense of
-[Fritz2020](@cite), whose copy-discard fragment is [ChoJacobs2019](@cite)'s CD
-category; they are checked numerically in `test/test_laws.jl` and proved for the
-finite model in `proofs/`.
+The algebraic laws these operations satisfy (identity, associativity, interchange,
+copy/discard coherence, and preservation of normalisation) are checked numerically
+in `test/test_laws.jl` and proved for an exact finite model in `proofs/`.
 
-Part of the ecorecipes compositional Bayesian-network ecosystem.
+Part of the ecorecipes Bayesian-network ecosystem.
 """
 module FiniteKernels
 
