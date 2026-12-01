@@ -1,4 +1,4 @@
-.PHONY: build cache audit roadmap mdgen html pdf docs clean
+.PHONY: build cache audit shadows roadmap mdgen html pdf docs clean
 
 LIB := FiniteKernelsProofs
 TITLE := Formal Verification of FiniteKernels.jl
@@ -14,7 +14,15 @@ build:
 
 # Print the axioms used by every main theorem (only propext/Quot.sound/Classical.choice expected)
 audit:
-	lake env lean Audit.lean
+	@mkdir -p .lake
+	@lake env lean Audit.lean > .lake/audit.log 2>&1 || { cat .lake/audit.log; exit 1; }
+	@cat .lake/audit.log
+	python3 scripts/audit.py .lake/audit.log
+
+# ShadowBench SA-PASS semantic-alignment shadows
+shadows:
+	lake build Shadows --wfail
+	python3 scripts/check_shadows.py
 
 # Build the compatibility/remaining-work module; currently contains no unproved declarations
 roadmap:

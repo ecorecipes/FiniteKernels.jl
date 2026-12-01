@@ -11,6 +11,8 @@ kernels" and "Markov" mean -- the morphisms are exactly the stochastic kernels, 
 natural for every one of them -- without discriminating further.
 -/
 
+set_option autoImplicit false
+
 namespace FiniteKernelsProofs.Shadows.FinStochMarkov
 
 open CategoryTheory FiniteKernelsProofs FiniteKernelsProofs.Finite

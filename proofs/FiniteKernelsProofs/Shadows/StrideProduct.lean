@@ -10,6 +10,8 @@ odometer loop of `multiply` writes, at the column-major position of every joint 
 product of the two factors' entries at the projected multi-indices."
 -/
 
+set_option autoImplicit false
+
 namespace FiniteKernelsProofs.Shadows.StrideProduct
 
 open FiniteKernelsProofs.Layout FiniteKernelsProofs.Layout.MIdx

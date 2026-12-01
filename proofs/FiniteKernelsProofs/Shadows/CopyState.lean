@@ -6,6 +6,8 @@ import FiniteKernelsProofs.Finite.Laws
 Claim `fk.copy-state-pointmass`, from `comp_copy_eq_tensor_iff_isPointMass`.
 -/
 
+set_option autoImplicit false
+
 namespace FiniteKernelsProofs.Shadows.CopyState
 
 open FiniteKernelsProofs.Finite FiniteKernelsProofs.Finite.Kernel

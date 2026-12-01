@@ -1,0 +1,55 @@
+{
+  "schema": "shadowbench-sa-pass/1",
+  "reference": "https://arxiv.org/html/2608.29270v1",
+  "library": "FiniteKernelsProofs",
+  "claims": [
+    {
+      "id": "fk.discard-natural",
+      "module": "DiscardNatural",
+      "shadows": 2,
+      "informal_claim": "Discard is natural for a finite kernel if and only if the kernel is normalised."
+    },
+    {
+      "id": "fk.copy-natural-deterministic",
+      "module": "CopyNatural",
+      "shadows": 2,
+      "informal_claim": "Among normalised finite kernels, copying is natural if and only if the kernel is deterministic."
+    },
+    {
+      "id": "fk.copy-state-pointmass",
+      "module": "CopyState",
+      "shadows": 2,
+      "informal_claim": "For a normalised finite state, copying equals tensoring the state with itself if and only if the state is a point mass."
+    },
+    {
+      "id": "fk.bayesian-inversion",
+      "module": "BayesianInversion",
+      "shadows": 4,
+      "informal_claim": "Exact Bayesian inversion produces a sub-stochastic kernel (normalised on positive-evidence signals and zero on zero-evidence signals) that recovers the prior from evidence, disintegrates the joint state everywhere, composes contravariantly, and inverts the identity on the support of the prior."
+    },
+    {
+      "id": "fk.finstoch-markov",
+      "module": "FinStochMarkov",
+      "shadows": 3,
+      "informal_claim": "FinStoch is a Markov category whose morphisms are exactly the finite stochastic kernels and in which discard is natural for every morphism."
+    },
+    {
+      "id": "fk.column-major",
+      "module": "ColumnMajorLayout",
+      "shadows": 3,
+      "informal_claim": "The column-major linear index is a bijection from multi-indices onto flat positions Fin (prod sizes), and Julia's 1-based _linear_index fold computes it plus one."
+    },
+    {
+      "id": "fk.cpt-layout",
+      "module": "CptLayout",
+      "shadows": 3,
+      "informal_claim": "The cpt conversion satisfies permutedims(table, (n + 1, 1, ..., n)), is a bijection between the (parents..., child) and outputs-first layouts, and preserves every probability entry."
+    },
+    {
+      "id": "fk.stride-product",
+      "module": "StrideProduct",
+      "shadows": 2,
+      "informal_claim": "Result strides locate each non-repeated factor's entry at the projected multi-index, and the odometer product loop writes the named product of the two factors at every joint multi-index."
+    }
+  ]
+}

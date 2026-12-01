@@ -4,9 +4,9 @@ name: Lean
 on:
   push:
     branches: [main]
-    paths: ['proofs/**']
+    paths: ['proofs/**', '.github/workflows/lean.yml']
   pull_request:
-    paths: ['proofs/**']
+    paths: ['proofs/**', '.github/workflows/lean.yml']
   workflow_dispatch:
 jobs:
   build:
@@ -34,4 +34,7 @@ jobs:
           build-args: "--wfail"
       - name: Axiom audit
         working-directory: proofs
-        run: lake env lean Audit.lean
+        run: make audit
+      - name: SA-PASS semantic alignment shadows
+        working-directory: proofs
+        run: make shadows

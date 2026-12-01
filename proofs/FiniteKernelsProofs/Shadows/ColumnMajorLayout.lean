@@ -10,6 +10,8 @@ multi-indices onto the flat positions `Fin (∏ sizes)`, and `juliaLinearIndex_c
 Julia's 1-based `_linear_index` fold computes it plus one."
 -/
 
+set_option autoImplicit false
+
 namespace FiniteKernelsProofs.Shadows.ColumnMajorLayout
 
 open FiniteKernelsProofs.Layout FiniteKernelsProofs.Layout.MIdx

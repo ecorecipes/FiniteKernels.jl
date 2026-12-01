@@ -11,6 +11,8 @@ of the README dropped it; `Shadow2` was then unprovable, as it should have been 
 "only if" half is false for an unnormalised kernel, e.g. `k = 0`.)
 -/
 
+set_option autoImplicit false
+
 namespace FiniteKernelsProofs.Shadows.CopyNatural
 
 open FiniteKernelsProofs.Finite FiniteKernelsProofs.Finite.Kernel

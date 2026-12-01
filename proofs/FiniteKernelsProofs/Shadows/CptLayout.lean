@@ -11,6 +11,8 @@ outputs-first layouts that preserves every entry: the kernel's `P(child = i | pa
 the CPT entry `table[x..., i]`."
 -/
 
+set_option autoImplicit false
+
 namespace FiniteKernelsProofs.Shadows.CptLayout
 
 open FiniteKernelsProofs.Layout FiniteKernelsProofs.Layout.MIdx

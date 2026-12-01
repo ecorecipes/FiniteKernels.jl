@@ -9,6 +9,8 @@ universally quantified over the kernel and its types, so that neither checker ca
 by citing the proved global theorem.
 -/
 
+set_option autoImplicit false
+
 namespace FiniteKernelsProofs.Shadows.DiscardNatural
 
 open FiniteKernelsProofs.Finite FiniteKernelsProofs.Finite.Kernel
