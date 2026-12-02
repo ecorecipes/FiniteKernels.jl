@@ -9,7 +9,7 @@ must sum to one. It is the default of the `atol` keyword of [`FiniteKernel`](@re
 [`assert_normalized`](@ref); pass a larger `atol` for tables read from files that
 store few significant digits.
 """
-const DEFAULT_ATOL = 1e-8
+const DEFAULT_ATOL = 1.0e-8
 
 """
     FiniteKernel{T<:Real,N}(dom::FiniteSpace, codom::FiniteSpace, table::Array{T,N};
@@ -41,43 +41,55 @@ for example to build an unnormalised table deliberately. The table is copied.
 Prefer the user-facing constructors [`cpt`](@ref), [`state`](@ref),
 [`point_mass`](@ref), [`uniform`](@ref) and [`deterministic`](@ref).
 """
-struct FiniteKernel{T<:Real,N}
+struct FiniteKernel{T <: Real, N}
     dom::FiniteSpace
     codom::FiniteSpace
-    table::Array{T,N}
-    function FiniteKernel{T,N}(dom::FiniteSpace, codom::FiniteSpace, table::Array{T,N};
-                               check::Bool=true, atol::Real=DEFAULT_ATOL,
-                               name::Union{Nothing,Symbol}=nothing) where {T<:Real,N}
+    table::Array{T, N}
+    function FiniteKernel{T, N}(
+            dom::FiniteSpace, codom::FiniteSpace, table::Array{T, N};
+            check::Bool = true, atol::Real = DEFAULT_ATOL,
+            name::Union{Nothing, Symbol} = nothing
+        ) where {T <: Real, N}
         expected = (size(codom)..., size(dom)...)
         size(table) == expected ||
-            throw(KernelShapeError("kernel table must be laid out as (codom axes..., dom axes...)",
-                                   expected, size(table); name))
-        k = new{T,N}(dom, codom, table)
+            throw(
+            KernelShapeError(
+                "kernel table must be laid out as (codom axes..., dom axes...)",
+                expected, size(table); name
+            )
+        )
+        k = new{T, N}(dom, codom, table)
         check && assert_normalized(k; atol, name)
         return k
     end
 end
 
-function FiniteKernel{T}(dom::FiniteSpace, codom::FiniteSpace,
-                         table::AbstractArray{<:Real,N}; check::Bool=true,
-                         atol::Real=DEFAULT_ATOL,
-                         name::Union{Nothing,Symbol}=nothing) where {T<:Real,N}
-    copied = copyto!(Array{T,N}(undef, size(table)), table)
-    return FiniteKernel{T,N}(dom, codom, copied; check, atol, name)
+function FiniteKernel{T}(
+        dom::FiniteSpace, codom::FiniteSpace,
+        table::AbstractArray{<:Real, N}; check::Bool = true,
+        atol::Real = DEFAULT_ATOL,
+        name::Union{Nothing, Symbol} = nothing
+    ) where {T <: Real, N}
+    copied = copyto!(Array{T, N}(undef, size(table)), table)
+    return FiniteKernel{T, N}(dom, codom, copied; check, atol, name)
 end
 
-function FiniteKernel(dom::FiniteSpace, codom::FiniteSpace,
-                      table::AbstractArray{T,N}; check::Bool=true,
-                      atol::Real=DEFAULT_ATOL,
-                      name::Union{Nothing,Symbol}=nothing) where {T<:Real,N}
+function FiniteKernel(
+        dom::FiniteSpace, codom::FiniteSpace,
+        table::AbstractArray{T, N}; check::Bool = true,
+        atol::Real = DEFAULT_ATOL,
+        name::Union{Nothing, Symbol} = nothing
+    ) where {T <: Real, N}
     return FiniteKernel{T}(dom, codom, table; check, atol, name)
 end
 
 # Internal constructor for algebraic operations whose result is normalised by
 # construction (or deliberately not checked); does not copy the table.
-function _kernel(dom::FiniteSpace, codom::FiniteSpace,
-                 table::Array{T,N}) where {T<:Real,N}
-    return FiniteKernel{T,N}(dom, codom, table; check=false)
+function _kernel(
+        dom::FiniteSpace, codom::FiniteSpace,
+        table::Array{T, N}
+    ) where {T <: Real, N}
+    return FiniteKernel{T, N}(dom, codom, table; check = false)
 end
 
 Base.eltype(::Type{<:FiniteKernel{T}}) where {T} = T
@@ -85,7 +97,7 @@ Base.eltype(::FiniteKernel{T}) where {T} = T
 
 function Base.:(==)(k::FiniteKernel, l::FiniteKernel)
     return k.dom == l.dom && k.codom == l.codom && size(k.table) == size(l.table) &&
-           k.table == l.table
+        k.table == l.table
 end
 function Base.hash(k::FiniteKernel, h::UInt)
     return hash(k.table, hash(k.codom, hash(k.dom, hash(:FiniteKernel, h))))
@@ -99,7 +111,7 @@ Keyword arguments (`atol`, `rtol`) are passed to `isapprox` on the tables.
 """
 function Base.isapprox(k::FiniteKernel, l::FiniteKernel; kwargs...)
     return k.dom == l.dom && k.codom == l.codom && size(k.table) == size(l.table) &&
-           isapprox(k.table, l.table; kwargs...)
+        isapprox(k.table, l.table; kwargs...)
 end
 
 # Normalisation
@@ -133,7 +145,7 @@ Whether the sum over the output axes equals one (within `atol`) for every input
 index. This is only half of the definition of a stochastic kernel; use
 [`is_stochastic`](@ref) to require nonnegative entries as well.
 """
-function is_normalized(k::FiniteKernel; atol::Real=DEFAULT_ATOL)
+function is_normalized(k::FiniteKernel; atol::Real = DEFAULT_ATOL)
     return all(s -> abs(s - 1) <= atol, _column_sums(k))
 end
 
@@ -144,7 +156,7 @@ Whether `k` is a valid stochastic kernel: every entry is finite and nonnegative
 (up to `-atol`) *and* [`is_normalized`](@ref)`(k; atol)`. This is the predicate
 `Stochastic := Nonneg ∧ Normalised` of the Lean model in `proofs/`.
 """
-function is_stochastic(k::FiniteKernel; atol::Real=DEFAULT_ATOL)
+function is_stochastic(k::FiniteKernel; atol::Real = DEFAULT_ATOL)
     return _bad_entry(k, atol) === nothing && is_normalized(k; atol)
 end
 
@@ -157,19 +169,29 @@ than `atol`), `NaN` or infinite, and [`KernelNormalizationError`](@ref) unless
 [`is_normalized`](@ref)`(k; atol)`. `name` labels the variable in either error.
 Returns `k`.
 """
-function assert_normalized(k::FiniteKernel; atol::Real=DEFAULT_ATOL,
-                           name::Union{Nothing,Symbol}=nothing)
+function assert_normalized(
+        k::FiniteKernel; atol::Real = DEFAULT_ATOL,
+        name::Union{Nothing, Symbol} = nothing
+    )
     bad = _bad_entry(k, atol)
     if bad !== nothing
         i, v, reason = bad
-        throw(KernelEntryError("entry of the kernel $(k.dom) → $(k.codom) $(reason); a stochastic kernel has finite nonnegative entries",
-                               i, v; name))
+        throw(
+            KernelEntryError(
+                "entry of the kernel $(k.dom) → $(k.codom) $(reason); a stochastic kernel has finite nonnegative entries",
+                i, v; name
+            )
+        )
     end
     sums = _column_sums(k)
     dev = isempty(sums) ? 0.0 : Float64(maximum(s -> abs(s - 1), sums))
     dev <= atol ||
-        throw(KernelNormalizationError("kernel $(k.dom) → $(k.codom) is not normalised over its output axes",
-                                       dev, atol; name))
+        throw(
+        KernelNormalizationError(
+            "kernel $(k.dom) → $(k.codom) is not normalised over its output axes",
+            dev, atol; name
+        )
+    )
     return k
 end
 
@@ -194,7 +216,7 @@ function normalize(k::FiniteKernel)
         i === nothing || throw(_zero_column_error(k, CartesianIndex(i)))
         return _kernel(k.dom, k.codom, one.(k.table))
     end
-    s = sum(k.table; dims=Tuple(1:nc))
+    s = sum(k.table; dims = Tuple(1:nc))
     i = findfirst(iszero, s)
     i === nothing || throw(_zero_column_error(k, CartesianIndex(Tuple(i)[(nc + 1):end])))
     return _kernel(k.dom, k.codom, k.table ./ s)
@@ -242,7 +264,7 @@ julia> probability(k, :b)
 0.7
 ```
 """
-function probability(k::FiniteKernel, y, x=())
+function probability(k::FiniteKernel, y, x = ())
     iy = state_index(k.codom, _as_tuple(y))
     ix = state_index(k.dom, _as_tuple(x))
     return k.table[_linear_index(size(k.table), (Tuple(iy)..., Tuple(ix)...))::Int]
@@ -274,17 +296,25 @@ julia> cpt(k) == [0.9 0.1; 0.2 0.8]
 true
 ```
 """
-function cpt(parents::AbstractVector{FiniteAxis}, child::FiniteAxis, table::AbstractArray;
-             check::Bool=true, atol::Real=DEFAULT_ATOL,
-             name::Union{Nothing,Symbol}=nothing)
+function cpt(
+        parents::AbstractVector{FiniteAxis}, child::FiniteAxis, table::AbstractArray;
+        check::Bool = true, atol::Real = DEFAULT_ATOL,
+        name::Union{Nothing, Symbol} = nothing
+    )
     n = length(parents)
     expected = (map(length, parents)..., length(child))
     size(table) == expected ||
-        throw(KernelShapeError("cpt table must be laid out as (parents..., child)",
-                               expected, size(table); name))
+        throw(
+        KernelShapeError(
+            "cpt table must be laid out as (parents..., child)",
+            expected, size(table); name
+        )
+    )
     internal = permutedims(table, (n + 1, ntuple(identity, n)...))
-    return FiniteKernel(FiniteSpace(collect(parents)), FiniteSpace(child), internal; check,
-                        atol, name)
+    return FiniteKernel(
+        FiniteSpace(collect(parents)), FiniteSpace(child), internal; check,
+        atol, name
+    )
 end
 function cpt(parent::FiniteAxis, child::FiniteAxis, table::AbstractArray; kw...)
     return cpt([parent], child, table; kw...)
@@ -299,8 +329,12 @@ The table of a kernel with a single output axis in the SPEC layout
 """
 function cpt(k::FiniteKernel)
     ndims(k.codom) == 1 ||
-        throw(KernelShapeError("cpt layout requires a single child axis in the codomain",
-                               (1,), size(k.codom)))
+        throw(
+        KernelShapeError(
+            "cpt layout requires a single child axis in the codomain",
+            (1,), size(k.codom)
+        )
+    )
     n = ndims(k.dom)
     return permutedims(k.table, (ntuple(i -> i + 1, n)..., 1))
 end
@@ -313,20 +347,32 @@ A state `I → X`: a probability distribution over the joint states of `X`.
 or an array of size `size(X)`; it must sum to one within `atol`. `name` labels
 the variable in an error.
 """
-function state(X::FiniteSpace, probs::AbstractArray{<:Real}; check::Bool=true,
-               atol::Real=DEFAULT_ATOL, name::Union{Nothing,Symbol}=nothing)
+function state(
+        X::FiniteSpace, probs::AbstractArray{<:Real}; check::Bool = true,
+        atol::Real = DEFAULT_ATOL, name::Union{Nothing, Symbol} = nothing
+    )
     if ndims(probs) == 1
         length(probs) == length(X) ||
-            throw(KernelShapeError("state must have one probability per joint state",
-                                   size(X),
-                                   size(probs); name))
+            throw(
+            KernelShapeError(
+                "state must have one probability per joint state",
+                size(X),
+                size(probs); name
+            )
+        )
     else
         size(probs) == size(X) ||
-            throw(KernelShapeError("state given as an array must have the shape of the space",
-                                   size(X), size(probs); name))
+            throw(
+            KernelShapeError(
+                "state given as an array must have the shape of the space",
+                size(X), size(probs); name
+            )
+        )
     end
-    return FiniteKernel(FiniteSpace(), X, reshape(collect(probs), size(X)); check, atol,
-                        name)
+    return FiniteKernel(
+        FiniteSpace(), X, reshape(collect(probs), size(X)); check, atol,
+        name
+    )
 end
 
 """

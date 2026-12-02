@@ -48,7 +48,7 @@
         @test tensor_space(tensor_space(X, Y), X) == tensor_space(X, tensor_space(Y, X))
         @test tensor_space(X, I) == X && tensor_space(I, X) == X
         @test tensor_space(X, X) ==
-              FiniteSpace([FiniteAxis(:X, [:a, :b]), FiniteAxis(:X, [:a, :b])])
+            FiniteSpace([FiniteAxis(:X, [:a, :b]), FiniteAxis(:X, [:a, :b])])
         @test tensor_space(X, Y, X) == tensor_space(XY, X)
 
         @test state_index(XY, :b, :w) == CartesianIndex(2, 3)
@@ -58,7 +58,7 @@
         @test_throws InvalidAxisError state_index(XY, :a, :zzz)
 
         @test joint_states(XY) ==
-              [(:a, :u), (:b, :u), (:a, :v), (:b, :v), (:a, :w), (:b, :w)]
+            [(:a, :u), (:b, :u), (:a, :v), (:b, :v), (:a, :w), (:b, :w)]
         @test joint_states(I) == [()]
 
         @test sprint(show, XY) == "FiniteSpace(X{a,b} ⊗ Y{u,v,w})"

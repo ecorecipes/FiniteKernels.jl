@@ -41,18 +41,18 @@ using ResilienceCore: ResilienceCore, MarkovKernel
 
 # Spaces
 export FiniteAxis, FiniteSpace, factors, labels, axis_names, state_index, joint_states,
-       tensor_space
+    tensor_space
 # Kernels
 export DEFAULT_ATOL
 export FiniteKernel, is_normalized, is_stochastic, normalize, assert_normalized,
-       kernel_matrix, probability, cpt, state, point_mass, dirac, uniform, deterministic,
-       random_kernel
+    kernel_matrix, probability, cpt, state, point_mass, dirac, uniform, deterministic,
+    random_kernel
 # Composition and utilities (SPEC section 3.2 names)
 export compose_kernel, tensor_kernel, identity_kernel, copy_kernel, discard_kernel,
-       swap_kernel, marginal, apply, invert_kernel
+    swap_kernel, marginal, apply, invert_kernel
 # Exceptions (ADR 0013): the root and the five concrete types under it
 export FiniteKernelsError, InvalidAxisError, KernelShapeError, KernelEntryError,
-       KernelNormalizationError, SpaceMismatchError
+    KernelNormalizationError, SpaceMismatchError
 
 include("spaces.jl")
 include("errors.jl")  # after spaces.jl: SpaceMismatchError has FiniteSpace fields

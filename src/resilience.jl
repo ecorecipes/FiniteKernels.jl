@@ -27,11 +27,11 @@ expected space is the domain, the one found is the codomain): compose it into a 
 The metrics `resilience`, `stationary_distribution` and `mixing_time` of ResilienceCore
 also accept an endokernel directly.
 """
-function ResilienceCore.linearise(k::FiniteKernel; atol::Real=DEFAULT_ATOL)
+function ResilienceCore.linearise(k::FiniteKernel; atol::Real = DEFAULT_ATOL)
     _endokernel(k, :linearise)
     assert_normalized(k; atol)
     P = max.(permutedims(Float64.(kernel_matrix(k))), 0.0)
-    P ./= sum(P; dims=2)
+    P ./= sum(P; dims = 2)
     return MarkovKernel(P)
 end
 
@@ -44,7 +44,7 @@ eigenvector of the transition matrix for eigenvalue one; for a chain with more t
 closed class it is one of several stationary distributions. Rounding below `atol` is
 removed before the state is built.
 """
-function ResilienceCore.stationary_distribution(k::FiniteKernel; atol::Real=DEFAULT_ATOL)
+function ResilienceCore.stationary_distribution(k::FiniteKernel; atol::Real = DEFAULT_ATOL)
     π = ResilienceCore.stationary_distribution(ResilienceCore.linearise(k; atol))
     π = max.(π, 0.0)
     return state(k.codom, π ./ sum(π); atol)
@@ -57,7 +57,7 @@ The resilience of the Markov chain of an endokernel `k : X → X`: ResilienceCor
 `-log |λ₂|` of its transition matrix, the asymptotic rate per step at which a distribution
 approaches the stationary one (`Inf` when `λ₂ = 0`).
 """
-function ResilienceCore.resilience(k::FiniteKernel; atol::Real=DEFAULT_ATOL)
+function ResilienceCore.resilience(k::FiniteKernel; atol::Real = DEFAULT_ATOL)
     return ResilienceCore.resilience(ResilienceCore.linearise(k; atol))
 end
 
@@ -68,7 +68,9 @@ The mixing time of the Markov chain of an endokernel `k : X → X`: ResilienceCo
 step at which the distribution from every starting state is within total variation `ε` of
 the stationary distribution, or `nothing` if that is not reached by `tmax` steps.
 """
-function ResilienceCore.mixing_time(k::FiniteKernel; atol::Real=DEFAULT_ATOL, ε::Real=0.25,
-                                    tmax::Integer=10^6)
+function ResilienceCore.mixing_time(
+        k::FiniteKernel; atol::Real = DEFAULT_ATOL, ε::Real = 0.25,
+        tmax::Integer = 10^6
+    )
     return ResilienceCore.mixing_time(ResilienceCore.linearise(k; atol); ε, tmax)
 end

@@ -17,8 +17,10 @@ function compose_kernel(k::FiniteKernel, l::FiniteKernel)
     M = kernel_matrix(l) * kernel_matrix(k)
     return _kernel(k.dom, l.codom, reshape(M, (size(l.codom)..., size(k.dom)...)))
 end
-function compose_kernel(k::FiniteKernel, l::FiniteKernel, m::FiniteKernel,
-                        ms::FiniteKernel...)
+function compose_kernel(
+        k::FiniteKernel, l::FiniteKernel, m::FiniteKernel,
+        ms::FiniteKernel...
+    )
     return compose_kernel(compose_kernel(k, l), m, ms...)
 end
 
@@ -32,7 +34,7 @@ tables is formed by broadcasting them against each other after reshaping, which
 gives the axis order `(codom(k)..., codom(l)..., dom(k)..., dom(l)...)` directly,
 with no `permutedims`. Further kernels are folded on from the left.
 """
-function tensor_kernel(k::FiniteKernel{T}, l::FiniteKernel{S}) where {T,S}
+function tensor_kernel(k::FiniteKernel{T}, l::FiniteKernel{S}) where {T, S}
     ck, dk = size(k.codom), size(k.dom)
     cl, dl = size(l.codom), size(l.dom)
     ones_(n) = ntuple(_ -> 1, n)
@@ -47,8 +49,10 @@ function tensor_kernel(k::FiniteKernel{T}, l::FiniteKernel{S}) where {T,S}
     table .= A .* B
     return _kernel(tensor_space(k.dom, l.dom), tensor_space(k.codom, l.codom), table)
 end
-function tensor_kernel(k::FiniteKernel, l::FiniteKernel, m::FiniteKernel,
-                       ms::FiniteKernel...)
+function tensor_kernel(
+        k::FiniteKernel, l::FiniteKernel, m::FiniteKernel,
+        ms::FiniteKernel...
+    )
     return tensor_kernel(tensor_kernel(k, l), m, ms...)
 end
 
@@ -57,7 +61,7 @@ end
 
 The identity kernel `X → X`, the diagonal of ones of element type `T`.
 """
-function identity_kernel(::Type{T}, X::FiniteSpace) where {T<:Real}
+function identity_kernel(::Type{T}, X::FiniteSpace) where {T <: Real}
     n = length(X)
     return _kernel(X, X, reshape(Matrix{T}(I, n, n), (size(X)..., size(X)...)))
 end
@@ -77,7 +81,7 @@ function marginal(k::FiniteKernel, keep::AbstractVector{<:Integer})
         throw(ArgumentError("marginal: output axis positions $keep out of range 1:$nc"))
     allunique(keep) || throw(ArgumentError("marginal: output axis positions $keep repeat"))
     drop = setdiff(1:nc, keep)
-    t = isempty(drop) ? k.table : dropdims(sum(k.table; dims=Tuple(drop)); dims=Tuple(drop))
+    t = isempty(drop) ? k.table : dropdims(sum(k.table; dims = Tuple(drop)); dims = Tuple(drop))
     # After dropping, the surviving output axes are sorted(keep); permute to `keep` order.
     rank = invperm(sortperm(keep))
     m = length(keep)
@@ -104,7 +108,7 @@ function apply(k::FiniteKernel, x::FiniteKernel)
     return compose_kernel(x, k)
 end
 
-function _inversion_eltype(::Type{S}) where {S<:Real}
+function _inversion_eltype(::Type{S}) where {S <: Real}
     S <: Rational && return S
     S <: Bool && return Rational{Int}
     S <: Integer && return Rational{promote_type(S, Int)}
@@ -133,9 +137,11 @@ arithmetic. Throws [`SpaceMismatchError`](@ref) if `prior` is not a state or if
 `prior.codom != channel.dom`, and [`KernelEntryError`](@ref) if either table has a negative
 (beyond `-atol`) or non-finite entry.
 """
-function invert_kernel(prior::FiniteKernel{S1}, channel::FiniteKernel{S2};
-                       atol::Real=promote_type(S1, S2) <: Union{Integer,Rational} ? 0 :
-                                  DEFAULT_ATOL) where {S1,S2}
+function invert_kernel(
+        prior::FiniteKernel{S1}, channel::FiniteKernel{S2};
+        atol::Real = promote_type(S1, S2) <: Union{Integer, Rational} ? 0 :
+            DEFAULT_ATOL
+    ) where {S1, S2}
     isempty(prior.dom) ||
         throw(SpaceMismatchError(:invert_kernel, FiniteSpace(), prior.dom))
     prior.codom == channel.dom ||
@@ -143,14 +149,22 @@ function invert_kernel(prior::FiniteKernel{S1}, channel::FiniteKernel{S2};
     bad_p = _bad_entry(prior, atol)
     if bad_p !== nothing
         i, v, reason = bad_p
-        throw(KernelEntryError("entry of prior $(prior.dom) → $(prior.codom) $(reason)",
-                               i, v))
+        throw(
+            KernelEntryError(
+                "entry of prior $(prior.dom) → $(prior.codom) $(reason)",
+                i, v
+            )
+        )
     end
     bad_c = _bad_entry(channel, atol)
     if bad_c !== nothing
         i, v, reason = bad_c
-        throw(KernelEntryError("entry of channel $(channel.dom) → $(channel.codom) $(reason)",
-                               i, v))
+        throw(
+            KernelEntryError(
+                "entry of channel $(channel.dom) → $(channel.codom) $(reason)",
+                i, v
+            )
+        )
     end
     X, Y = prior.codom, channel.codom
     T = _inversion_eltype(promote_type(S1, S2))
@@ -172,13 +186,15 @@ function invert_kernel(prior::FiniteKernel{S1}, channel::FiniteKernel{S2};
     end
     # Joint state I → X ⊗ Y has shape (size(X)..., size(Y)...)
     J_xy = permutedims(J_yx)
-    joint = _kernel(FiniteSpace(), tensor_space(X, Y),
-                    reshape(J_xy, (size(X)..., size(Y)...)))
+    joint = _kernel(
+        FiniteSpace(), tensor_space(X, Y),
+        reshape(J_xy, (size(X)..., size(Y)...))
+    )
     evidence = _kernel(FiniteSpace(), Y, reshape(ev_vec, size(Y)))
     # Sub-stochastic inverse Y → X: shape (size(X)..., size(Y)...)
     inv_mat = zeros(T, nx, ny)
     NX = ndims(X)
-    posteriors = Vector{Union{Nothing,FiniteKernel{T,NX}}}(undef, ny)
+    posteriors = Vector{Union{Nothing, FiniteKernel{T, NX}}}(undef, ny)
     for y in 1:ny
         m = ev_vec[y]
         if m <= zero(T)

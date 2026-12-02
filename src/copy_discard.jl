@@ -7,7 +7,7 @@ The copy map `Δ_X : X → X ⊗ X`, `Δ(x1, x2 | x) = [x1 = x][x2 = x]`, with e
 Copying a state draws **once** and duplicates the outcome; see
 [`tensor_kernel`](@ref) for two independent draws.
 """
-function copy_kernel(::Type{T}, X::FiniteSpace) where {T<:Real}
+function copy_kernel(::Type{T}, X::FiniteSpace) where {T <: Real}
     n = length(X)
     M = zeros(T, n * n, n)
     for i in 1:n
@@ -22,9 +22,11 @@ copy_kernel(X::FiniteSpace) = copy_kernel(Float64, X)
 
 The discard map `!_X : X → I`, the table of ones of element type `T`.
 """
-function discard_kernel(::Type{T}, X::FiniteSpace) where {T<:Real}
-    return _kernel(X, FiniteSpace(),
-                   ones(T, size(X)))
+function discard_kernel(::Type{T}, X::FiniteSpace) where {T <: Real}
+    return _kernel(
+        X, FiniteSpace(),
+        ones(T, size(X))
+    )
 end
 discard_kernel(X::FiniteSpace) = discard_kernel(Float64, X)
 
@@ -33,14 +35,16 @@ discard_kernel(X::FiniteSpace) = discard_kernel(Float64, X)
 
 The swap kernel `σ_{X,Y} : X ⊗ Y → Y ⊗ X`, with element type `T`.
 """
-function swap_kernel(::Type{T}, X::FiniteSpace, Y::FiniteSpace) where {T<:Real}
+function swap_kernel(::Type{T}, X::FiniteSpace, Y::FiniteSpace) where {T <: Real}
     nx, ny = length(X), length(Y)
     M = zeros(T, ny * nx, nx * ny)
     for x in 1:nx, y in 1:ny
         # codomain (Y, X) flat index y + (x-1)ny; domain (X, Y) flat index x + (y-1)nx
         M[y + (x - 1) * ny, x + (y - 1) * nx] = one(T)
     end
-    return _kernel(tensor_space(X, Y), tensor_space(Y, X),
-                   reshape(M, (size(Y)..., size(X)..., size(X)..., size(Y)...)))
+    return _kernel(
+        tensor_space(X, Y), tensor_space(Y, X),
+        reshape(M, (size(Y)..., size(X)..., size(X)..., size(Y)...))
+    )
 end
 swap_kernel(X::FiniteSpace, Y::FiniteSpace) = swap_kernel(Float64, X, Y)

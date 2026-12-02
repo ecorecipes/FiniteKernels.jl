@@ -3,7 +3,7 @@
 # unqualified names.
 function owned_exception_types(M)
     types = Type[]
-    for n in names(M; all=true)
+    for n in names(M; all = true)
         isdefined(M, n) || continue
         T = getglobal(M, n)
         T isa Type && T <: Exception && parentmodule(T) === M && push!(types, T)
@@ -18,9 +18,13 @@ end
         @test isabstracttype(FiniteKernelsError)
         @test FiniteKernelsError <: Exception
         # The search is not vacuous: it finds the root and the five concrete types.
-        @test issubset([FiniteKernelsError, InvalidAxisError, KernelShapeError,
-                        KernelEntryError, KernelNormalizationError, SpaceMismatchError],
-                       owned)
+        @test issubset(
+            [
+                FiniteKernelsError, InvalidAxisError, KernelShapeError,
+                KernelEntryError, KernelNormalizationError, SpaceMismatchError,
+            ],
+            owned
+        )
         for T in owned
             @test T <: FiniteKernelsError
             @test string(T) == string(nameof(T))
@@ -34,13 +38,15 @@ end
         @test_throws FiniteKernelsError FiniteKernel(X, Y, rand(2, 3))
         @test_throws FiniteKernelsError FiniteKernel(FiniteSpace(), X, [1.5, -0.5])
         @test_throws FiniteKernelsError FiniteKernel(FiniteSpace(), X, [0.5, 0.6])
-        @test_throws FiniteKernelsError compose_kernel(uniform(Y),
-                                                       identity_kernel(X))
+        @test_throws FiniteKernelsError compose_kernel(
+            uniform(Y),
+            identity_kernel(X)
+        )
     end
 
     @testset "invalid arguments stay ArgumentError" begin
         X = FiniteSpace(:X, [:a, :b])
-        zero_column = FiniteKernel(FiniteSpace(), X, [0.0, 0.0]; check=false)
+        zero_column = FiniteKernel(FiniteSpace(), X, [0.0, 0.0]; check = false)
         err = try
             normalize(zero_column)
         catch e

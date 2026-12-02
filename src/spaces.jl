@@ -143,8 +143,10 @@ Concatenate the axes of the given spaces. This product is strictly associative
 and strictly unital, with `FiniteSpace()` as the unit space.
 """
 tensor_space(X::FiniteSpace, Y::FiniteSpace) = FiniteSpace(vcat(X.axes, Y.axes))
-function tensor_space(X::FiniteSpace, Y::FiniteSpace, Z::FiniteSpace,
-                      Zs::FiniteSpace...)
+function tensor_space(
+        X::FiniteSpace, Y::FiniteSpace, Z::FiniteSpace,
+        Zs::FiniteSpace...
+    )
     return tensor_space(tensor_space(X, Y), Z, Zs...)
 end
 

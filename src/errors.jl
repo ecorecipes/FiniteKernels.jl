@@ -56,19 +56,23 @@ struct KernelShapeError <: FiniteKernelsError
     msg::String
     expected::Tuple
     got::Tuple
-    name::Union{Nothing,Symbol}
+    name::Union{Nothing, Symbol}
 end
 
-function KernelShapeError(msg::AbstractString, expected::Tuple, got::Tuple;
-                          name::Union{Nothing,Symbol}=nothing)
+function KernelShapeError(
+        msg::AbstractString, expected::Tuple, got::Tuple;
+        name::Union{Nothing, Symbol} = nothing
+    )
     return KernelShapeError(String(msg), expected, got, name)
 end
 
 _error_subject(name) = name === nothing ? "" : " in $(name)"
 
 function Base.showerror(io::IO, e::KernelShapeError)
-    return print(io, "KernelShapeError", _error_subject(e.name), ": ", e.msg,
-                 " (expected size ", e.expected, ", got ", e.got, ")")
+    return print(
+        io, "KernelShapeError", _error_subject(e.name), ": ", e.msg,
+        " (expected size ", e.expected, ", got ", e.got, ")"
+    )
 end
 
 """
@@ -85,19 +89,25 @@ struct KernelNormalizationError <: FiniteKernelsError
     msg::String
     max_deviation::Float64
     atol::Float64
-    name::Union{Nothing,Symbol}
+    name::Union{Nothing, Symbol}
 end
 
-function KernelNormalizationError(msg::AbstractString, max_deviation::Real, atol::Real;
-                                  name::Union{Nothing,Symbol}=nothing)
-    return KernelNormalizationError(String(msg), Float64(max_deviation), Float64(atol),
-                                    name)
+function KernelNormalizationError(
+        msg::AbstractString, max_deviation::Real, atol::Real;
+        name::Union{Nothing, Symbol} = nothing
+    )
+    return KernelNormalizationError(
+        String(msg), Float64(max_deviation), Float64(atol),
+        name
+    )
 end
 
 function Base.showerror(io::IO, e::KernelNormalizationError)
-    return print(io, "KernelNormalizationError", _error_subject(e.name), ": ", e.msg,
-                 " (maximum deviation from 1 is ", e.max_deviation, ", atol = ", e.atol,
-                 ")")
+    return print(
+        io, "KernelNormalizationError", _error_subject(e.name), ": ", e.msg,
+        " (maximum deviation from 1 is ", e.max_deviation, ", atol = ", e.atol,
+        ")"
+    )
 end
 
 """
@@ -115,17 +125,21 @@ struct KernelEntryError <: FiniteKernelsError
     msg::String
     index::CartesianIndex
     value::Real
-    name::Union{Nothing,Symbol}
+    name::Union{Nothing, Symbol}
 end
 
-function KernelEntryError(msg::AbstractString, index::CartesianIndex, value::Real;
-                          name::Union{Nothing,Symbol}=nothing)
+function KernelEntryError(
+        msg::AbstractString, index::CartesianIndex, value::Real;
+        name::Union{Nothing, Symbol} = nothing
+    )
     return KernelEntryError(String(msg), index, value, name)
 end
 
 function Base.showerror(io::IO, e::KernelEntryError)
-    return print(io, "KernelEntryError", _error_subject(e.name), ": ", e.msg,
-                 " (index ", Tuple(e.index), ", value ", e.value, ")")
+    return print(
+        io, "KernelEntryError", _error_subject(e.name), ": ", e.msg,
+        " (index ", Tuple(e.index), ", value ", e.value, ")"
+    )
 end
 
 """
@@ -142,7 +156,9 @@ struct SpaceMismatchError <: FiniteKernelsError
 end
 
 function Base.showerror(io::IO, e::SpaceMismatchError)
-    return print(io, "SpaceMismatchError in ", e.operation, ": expected ", e.expected,
-                 ", got ",
-                 e.got)
+    return print(
+        io, "SpaceMismatchError in ", e.operation, ": expected ", e.expected,
+        ", got ",
+        e.got
+    )
 end
